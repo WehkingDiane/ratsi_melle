@@ -77,8 +77,23 @@ def merge_calendar_rows(existing, incoming):
             return None
     old_time, new_time = observed(old.get('calendar_observed_at')), observed(new.get('calendar_observed_at'))
     if new_time is not None or old_time is not None:
-        chosen = new if new_time is not None and (old_time is None or new_time >= old_time) else old
+        choose_new = new_time is not None and (old_time is None or new_time >= old_time)
     else:
-        chosen = new if new['calendar_status'] != 'scheduled' or old['calendar_status'] == 'scheduled' else old
+        choose_new = new['calendar_status'] != 'scheduled' or old['calendar_status'] == 'scheduled'
+    chosen = new if choose_new else old
     result.update(chosen)
+
+    # Lifecycle notices were stored in start_time by older index versions.
+    # Do not let a stale notice from the other source undo a newer status
+    # when display_calendar_metadata() applies legacy compatibility parsing.
+    preferred, fallback = (incoming, existing) if choose_new else (existing, incoming)
+    for source in (preferred, fallback):
+        value = source.get('start_time')
+        if value and parse_calendar_notices([str(value)])['calendar_status'] == 'scheduled':
+            result['start_time'] = value
+            break
+    else:
+        if any(parse_calendar_notices([str(source.get('start_time') or '')])['calendar_status'] != 'scheduled'
+               for source in (existing, incoming)):
+            result['start_time'] = None
     return result

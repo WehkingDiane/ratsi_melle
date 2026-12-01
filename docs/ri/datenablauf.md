@@ -176,6 +176,11 @@ Detailansicht die Rückkehr bestätigt. Fehlt die Detail-URL oder ist die Seite 
 auswertbar, bleiben Status und vorhandene Unterlagen erhalten. Sobald reguläre
 Details verfügbar sind, werden sie beim normalen Build übernommen.
 
+Bei der Anzeige mehrerer Indizes werden alte Änderungsvermerke im Uhrzeitfeld
+nicht erneut ausgewertet, wenn eine neuere Kalenderbeobachtung bereits einen
+anderen Status bestätigt. Ein tatsächlich eingetragener Zeitwert aus der neueren
+Quelle bleibt erhalten.
+
 Eine Ersatz-ID wird nur aus einem expliziten Verweis übernommen; übereinstimmende
 Gremiennamen und Datumsangaben erzeugen keine automatische Verbindung. Bekannte
 Varianten wie „abgesagt“, „findet nicht statt“ und „verschoben auf den …“ werden

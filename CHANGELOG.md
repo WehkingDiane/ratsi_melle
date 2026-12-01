@@ -3,6 +3,7 @@
 Die neuesten Änderungen stehen oben. Einträge sind rückwirkend aus Git-Historie und vorhandener Dokumentation zusammengefasst; sie bilden keine vollständige Liste aller Commits. Versionsdaten bezeichnen das Datum des zugehörigen Versionscommits, nicht einen gesondert belegten Veröffentlichungstermin. Commit-Kürzel ermöglichen die Prüfung mit `git show <kürzel>`. Der aktuelle Funktionsumfang steht im [Ist-Stand](docs/ist_stand.md).
 
 ## 0.10.0 – 27.11.2026
+- Dashboard: Verhindern, dass ein alter Absagevermerk im Uhrzeitfeld einen neueren bestätigten Kalenderstatus überschreibt.
 
 - RI-Download: Bestätigte Absagen/Verschiebungen auch dann im Kalendersnapshot behalten, wenn der Detaillink entfällt und der Termin nicht mehr zur Downloadauswahl gehört.
 - BI-Onlineindex: Nach Rückkehr abgesagter/verschobener Termine zum geplanten Status die zuvor übersprungenen Details beim normalen Build nachladen, auch wenn zwischenzeitlich kein Detaillink verfügbar ist.
