@@ -705,7 +705,7 @@ button.ri-note-toggle[aria-expanded="true"] { color: var(--accent-strong); backg
   resize: none;
   border: 1px solid #c9d1da;
   border-radius: .75rem;
-  background: #fafbfd;
+  background: var(--bg);
   font: inherit;
   line-height: 1.6;
 }
