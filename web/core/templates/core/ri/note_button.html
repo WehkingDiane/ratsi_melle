@@ -1,4 +1,4 @@
-<button type="button" class="ri-note-toggle" aria-haspopup="dialog" aria-label="Notiz {% if target.note_key == 'session' %}zur Sitzung{% else %}zu TOP {{ target.number }}{% endif %} {% if target.note_body %}bearbeiten{% else %}anlegen{% endif %}" aria-expanded="false" aria-controls="note-{{ target.note_key }}" data-subject="{% if target.note_key == 'session' %}Sitzung{% else %}TOP {{ target.number }}{% endif %}">
+<button type="button" class="ri-note-toggle" aria-label="Notiz {% if target.note_key == 'session' %}zur Sitzung{% else %}zu TOP {{ target.number }}{% endif %} {% if target.note_body %}bearbeiten{% else %}anlegen{% endif %}" aria-expanded="false" aria-controls="note-{{ target.note_key }}" data-subject="{% if target.note_key == 'session' %}Sitzung{% else %}TOP {{ target.number }}{% endif %}">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
     <rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4"/>
     <path class="note-lines" d="M10 8h7m-7 4h7m-7 4h5"{% if not target.note_body %} style="display:none"{% endif %}/>

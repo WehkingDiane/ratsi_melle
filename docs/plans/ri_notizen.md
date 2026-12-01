@@ -1,6 +1,6 @@
 # Persönliche Notizen im Ratsbereich
 
-Stand 01.12.2026 · Für den lokalen Einzelplatzbetrieb umgesetzt. Die Schaltflächen verwenden ein Notizblock-Symbol ohne sichtbaren Text mit zugänglichem Namen für Screenreader und öffnen ein seitliches Notizpanel.
+Stand 01.12.2026 · Für den lokalen Einzelplatzbetrieb umgesetzt. Die Schaltflächen verwenden ein Notizblock-Symbol ohne sichtbaren Text mit zugänglichem Namen für Screenreader und wechseln den Inhalt des gemeinsamen Notizbereichs.
 
 Der lokale Katalog und die gespeicherten TOP-Zusammenfassungen führen keine beständige TOP-ID. Die Zuordnung verwendet daher Sitzungsnummer, vollständige TOP-Nummer einschließlich Ö/N und Titel. Nach einer Umnummerierung oder Titeländerung bleibt der alte Text gespeichert und wird nicht automatisch übertragen. Bei fehlenden oder doppelt vorkommenden Schlüsseln erscheint kein TOP-Editor.
 

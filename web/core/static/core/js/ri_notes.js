@@ -1,6 +1,6 @@
+let activeNoteButton = null;
 document.querySelectorAll('.ri-note-toggle').forEach(button => {
-  const panel = document.getElementById(button.getAttribute('aria-controls'));
-  const form = panel.querySelector('form');
+  const form = document.getElementById(button.getAttribute('aria-controls'));
   const field = form.elements.body;
   const cancel = form.querySelector('.note-cancel');
   const submit = form.querySelector('[type=submit]');
@@ -9,10 +9,13 @@ document.querySelectorAll('.ri-note-toggle').forEach(button => {
 
   function closeEditor() {
     field.value = original;
-    panel.close();
+    form.hidden = true;
     error.hidden = true;
     button.setAttribute('aria-expanded', 'false');
-    button.focus();
+    if (activeNoteButton === button) {
+      activeNoteButton = null;
+      button.focus();
+    }
   }
 
   function cancelEdit() {
@@ -20,11 +23,17 @@ document.querySelectorAll('.ri-note-toggle').forEach(button => {
   }
 
   button.addEventListener('click', () => {
-    panel.showModal();
+    if (activeNoteButton && activeNoteButton !== button) {
+      document.getElementById(activeNoteButton.getAttribute('aria-controls')).hidden = true;
+      activeNoteButton.setAttribute('aria-expanded', 'false');
+    }
+    activeNoteButton = button;
+    form.hidden = false;
     button.setAttribute('aria-expanded', 'true');
     field.focus();
   });
-  panel.addEventListener('cancel', event => {
+  form.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
     event.preventDefault();
     if (!submit.disabled) cancelEdit();
   });

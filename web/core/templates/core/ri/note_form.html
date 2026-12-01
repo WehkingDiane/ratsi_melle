@@ -1,14 +1,12 @@
-<dialog id="note-{{ target.note_key }}" class="ri-note-panel" aria-labelledby="label-{{ target.note_key }}">
-<form class="ri-note-form" method="post" action="{% url 'ri:save_note' session_id %}">
+<form hidden id="note-{{ target.note_key }}" class="ri-note-form" aria-labelledby="label-{{ target.note_key }}" method="post" action="{% url 'ri:save_note' session_id %}">
   {% csrf_token %}
   <input type="hidden" name="target" value="{{ target.note_key }}">
   <label id="label-{{ target.note_key }}" for="text-{{ target.note_key }}">{% if target.note_key == 'session' %}Sitzungsnotiz{% else %}Notiz zu TOP {{ target.number }} · {{ target.title }}{% endif %}</label>
   <textarea id="text-{{ target.note_key }}" name="body" rows="5">
 {{ target.note_body }}</textarea>
   <div class="ri-note-actions">
-  <button type="button" class="secondary note-cancel">Abbrechen</button>
+    <button type="button" class="secondary note-cancel">Abbrechen</button>
     <button type="submit">Speichern</button>
   </div>
   <p role="alert" hidden></p>
 </form>
-</dialog>

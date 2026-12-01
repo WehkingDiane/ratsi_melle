@@ -4,7 +4,7 @@ Die neuesten Änderungen stehen oben. Einträge sind rückwirkend aus Git-Histor
 
 ## 0.10.1 – 01.12.2026
 
-- Persönliche Sitzungs- und TOP-Notizen lassen sich im Ratsbereich über ein textloses Notizblock-Symbol im seitlichen Panel bearbeiten und bleiben unabhängig vom Sitzungsindex gespeichert.
+- Persönliche Sitzungs- und TOP-Notizen lassen sich im Ratsbereich über ein textloses Notizblock-Symbol im gemeinsamen Notizbereich bearbeiten und bleiben unabhängig vom Sitzungsindex gespeichert.
 
 ## 0.10.0 – 27.11.2026
 - Dashboard: Verhindern, dass ein alter Absagevermerk im Uhrzeitfeld einen neueren bestätigten Kalenderstatus überschreibt.
