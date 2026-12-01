@@ -17,6 +17,7 @@
 
 - [Ist-Stand](ist_stand.md): aktueller Funktionsumfang
 - [Aktuelle RI-Aufgaben](plans/project_tasks.md): verbleibende Arbeiten des Ausbauvorhabens
+- [Notizfunktion im Ratsbereich](plans/ri_notizen.md) – Aufgabenplan für Sitzungs- und TOP-Notizen
 - [RI-Oberfläche](ri/oberflaeche.md): vorhandene Datenpflege, Sitzungsansichten und Jobabläufe
 - [Navigationsentwurf](plans/navigation.md): aktuelle und geplante Navigation
 - [Aufräumplanung](plans/aufraeumen.md): zurückgestellte Einordnung temporärer Prüfartefakte und Diagnoseskripte
