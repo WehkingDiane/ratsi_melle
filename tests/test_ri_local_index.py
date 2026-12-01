@@ -89,7 +89,7 @@ def test_stale_html_reparse_preserves_visibility(setup):
     raw, output = setup
     folder = seed(raw)
     html = '<table class="smctablesitzung"><tr><td>Ö 13</td><td>Sport</td><td><a href="getfile.asp?id=145203&amp;type=do">Vorlage</a><a href="getfile.asp?id=145460&amp;type=do">Anlage</a></td></tr></table>'
-    (folder / 'session_detail.html').write_text(html)
+    (folder / 'session_detail.html').write_text(html, encoding='utf-8')
     builder.build_index(raw, output, False, False)
     assert rows(output) == [('145203', 'öffentlich', 'public.pdf'), ('145460', 'nicht öffentlich', 'private.pdf')]
     with sqlite3.connect(output) as conn:

@@ -261,3 +261,11 @@ Sie ist seit 0.10.0 verfügbar; die damalige Prüfung selbst änderte keine Anwe
 Gezielte Offline-Tests stehen in der [Testdokumentation](../entwicklung/tests.md).
 Sie prüfen den lokalen Zugriff ohne Anmeldung, die Formulare und simulierte
 Auftragsabläufe. Reale Portalprüfungen oder Downloads werden dabei nicht gestartet.
+
+## Persönliche Notizen
+
+Das Notizblock-Symbol oben rechts im Sitzungskopf oder in der TOP-Karte zeigt die zugehörige Notiz im anfangs leeren Schreibbereich rechts neben Quellenstatus und Tagesordnung. Beim Wechsel zu einem anderen Symbol erscheint dessen Notiz an derselben Stelle. Ungespeicherte Eingaben bleiben beim Wechsel bis zum Verlassen der Seite erhalten. Auf schmalen Geräten steht der Schreibbereich oberhalb der Tagesordnung. Linien im Symbol zeigen eine gespeicherte Notiz an. Mit Tab und Enter lässt sich der Editor auch per Tastatur öffnen. Über dem Textfeld stehen **Abbrechen** und **Speichern**. Erst **Speichern** sichert den Text dauerhaft und schließt den Editor. Zum Entfernen den Text leeren und speichern. **Abbrechen** oder die Escape-Taste schließt das Panel bei ungespeicherten Änderungen nach Rückfrage. Falls ein anderer Tab die Notiz geändert hat, bleibt der Entwurf zum Kopieren geöffnet.
+
+Eine Notiz gehört zur lokalen RI-Sitzung. TOP-Notizen benötigen innerhalb der Sitzung eine eindeutige Kombination aus vollständiger TOP-Nummer und Titel. Fehlt die Nummer oder der Titel oder kommt die Kombination mehrfach vor, erscheint an diesem TOP kein Notizsymbol. Nach Umnummerierung oder Titeländerung wird der frühere Text nicht automatisch dem geänderten TOP zugeordnet.
+
+Die Funktion wurde am 01.12.2026 für den lokalen Einzelplatzbetrieb vom Nutzer angenommen. Die Browserprüfung am Verwaltungsausschuss 8178 nutzte einen temporären Notizspeicher. Der TOP-Wechsel mit ungespeichertem Entwurf wurde bei 600 und 1600 Pixeln Fensterbreite geprüft. Ein erneuter Live-Abruf mit Indexaufbau und eine gesonderte Prüfung der öffentlichen Suche und Exporte mit Notiztext waren nicht Teil dieser Abnahme.

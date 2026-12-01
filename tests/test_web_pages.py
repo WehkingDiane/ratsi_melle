@@ -281,6 +281,7 @@ def test_templates_are_kept_in_their_feature_apps() -> None:
     assert core_templates == {
         "base.html",
         "core/dashboard.html",
+        "core/partials/calendar_notice.html",
         "core/partials/dashboard_sessions.html",
         "core/partials/data_status_panel.html",
         "core/partials/form_field.html",
@@ -296,6 +297,8 @@ def test_templates_are_kept_in_their_feature_apps() -> None:
         "core/ri/data_status.html",
         "core/ri/header.html",
         "core/ri/job.html",
+        "core/ri/note_button.html",
+        "core/ri/note_form.html",
         "core/ri/scripts.html",
         "core/ri/status.html",
         "core/ri/status_class.html",

@@ -384,6 +384,7 @@ def ri_catalogue(ri_env, tmp_path, monkeypatch):
     import sqlite3
     from core.services import ri_sessions
 
+    monkeypatch.setattr('core.services.ri_notes.NOTES_DB', tmp_path / 'notes.sqlite')
     raw = tmp_path / 'ri/raw'
     session = raw / '2026/12/2026-12-02-Ausschuss-8179'
     session.mkdir(parents=True)
@@ -681,3 +682,28 @@ def test_changed_ri_session_renders_calendar_notice(client,ri_catalogue):
     assert response.status_code==200
     assert 'Verschoben' in response.content.decode()
     assert 'Ersatzdatum: 12.01.2027' in response.content.decode()
+
+
+def test_inline_ri_notes_survive_catalogue_id_changes(client, ri_catalogue):
+    import sqlite3
+    from bs4 import BeautifulSoup
+
+    url = '/ratsbereich/sitzungen/8179/'
+    soup = BeautifulSoup(client.get(url).content, 'html.parser')
+    keys = [field['value'] for field in soup.select('.ri-note-form input[name=target]')]
+    assert len(set(keys)) == 5
+    for target in keys[:3]:
+        result = client.post(url + 'notiz/', {'target': target, 'original': '', 'body': target + '\r\nText'})
+        assert result.status_code == 200
+    with sqlite3.connect(ri_catalogue[0]) as db:
+        db.execute('UPDATE agenda_items SET id=id+100')
+    page = BeautifulSoup(client.get(url).content, 'html.parser')
+    for target in keys[:3]:
+        assert page.select_one('#text-' + target).text.strip() == target + '\nText'
+    edit = {'target': keys[1], 'original': '', 'body': 'Veraltet'}
+    assert client.post(url + 'notiz/', edit).status_code == 409
+    edit.update(original=keys[1] + '\r\nText', body='')
+    assert client.post(url + 'notiz/', edit).status_code == 200
+    with sqlite3.connect(ri_catalogue[0]) as db:
+        db.execute("UPDATE agenda_items SET number='Ö 2' WHERE number='Ö 1'")
+    assert client.post(url + 'notiz/', edit).status_code == 409

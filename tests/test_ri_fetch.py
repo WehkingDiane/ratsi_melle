@@ -183,7 +183,7 @@ def visibility_client(tmp_path, monkeypatch):
 def read_visibility_manifest(client, detail):
     import json
     path = client._build_session_directory(detail.reference) / 'manifest.json'
-    return json.loads(path.read_text())['documents']
+    return json.loads(path.read_text(encoding='utf-8'))['documents']
 
 
 @pytest.mark.integration

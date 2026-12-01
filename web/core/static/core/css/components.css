@@ -644,3 +644,69 @@ tr:last-child td {
 .form-stack > * {
   margin-block: 0;
 }
+
+.page-heading:has(.ri-note-toggle), .list-item:has(.ri-note-toggle) {
+  position: relative;
+  padding-right: 3.75rem;
+}
+button.ri-note-toggle {
+  position: absolute;
+  top: .25rem;
+  right: .25rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+button.ri-note-toggle:is(:hover, :focus-visible) { color: var(--action-secondary); }
+.shell:has(.ri-note-layout) { max-width: 1720px; }
+.ri-note-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  grid-template-areas: "agenda notes";
+  gap: var(--space-page);
+}
+.ri-note-layout > .content-stack { grid-area: agenda; }
+.ri-note-workspace {
+  grid-area: notes;
+  position: sticky;
+  top: 5.75rem;
+  align-self: start;
+  box-sizing: border-box;
+  height: calc(100dvh - 7rem);
+  overflow: auto;
+  padding: var(--space-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.ri-note-form { display: flex; flex-direction: column; gap: 1rem; height: 100%; }
+.ri-note-form[hidden] { display: none; }
+button.ri-note-toggle[aria-expanded="true"] { color: var(--accent-strong); background: var(--surface-muted); }
+@media (max-width: 800px) {
+  .ri-note-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "notes" "agenda"; }
+  .ri-note-workspace { position: static; height: auto; min-height: 3rem; }
+  .ri-note-workspace:has(.ri-note-form:not([hidden])) { height: 72dvh; }
+  .ri-note-form textarea { scroll-margin-block-start: 9rem; }
+}
+.ri-note-form label { font-size: 1.25rem; font-weight: 650; }
+.ri-note-form textarea {
+  flex: 1;
+  min-height: 6rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1rem;
+  resize: none;
+  border: 1px solid #c9d1da;
+  border-radius: .75rem;
+  background: var(--bg);
+  font: inherit;
+  line-height: 1.6;
+}
+.ri-note-actions { display: flex; justify-content: flex-end; gap: .75rem; }

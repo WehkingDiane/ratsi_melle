@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 
+{% load static %}
 {% block title %}Sitzung {{ session_id }}{% if ri_area %} – Ratsbereich{% endif %} - Ratsi Melle{% endblock %}
 
 {% block content %}
 {% if ri_area %}<p class="eyebrow">Ratsbereich</p>{% endif %}
 {% if session %}
+{% if ri_area %}<script defer src="{% static 'core/js/ri_notes.js' %}?v=workspace"></script>{% if not notes_available %}<p role="alert">Die persönlichen Notizen sind derzeit nicht lesbar.</p>{% endif %}{% endif %}
 <section class="page-heading">
   <p class="eyebrow"><span class="date-value">{{ session.display_date|default:session.date|default:"Ohne Datum" }}</span>{% if session.start_time %} · <span class="time-value">{{ session.start_time }}</span>{% endif %} · {{ session.committee|default:"Unbekanntes Gremium" }}</p>
-  <h1>{{ session.meeting_name|default:"Sitzung" }}</h1>
+  <div class="session-note-heading"><h1>{{ session.meeting_name|default:"Sitzung" }}</h1>{% if ri_area and notes_available and session.note_key %}{% include "core/ri/note_button.html" with target=session %}{% endif %}</div>
   <p>{{ session.location|default:"Kein Sitzungsort hinterlegt" }}</p>
   {% include "core/partials/calendar_notice.html" %}
 </section>
@@ -17,6 +19,16 @@
   <a class="button secondary" href="{% url 'analysis:analysis_start' %}?session_id={{ session.session_id }}">KI-Analyse starten</a>{% endif %}
 </section>
 
+{% if ri_area and notes_available %}
+<div class="ri-note-layout">
+  <aside class="ri-note-workspace" aria-label="Persönliche Notizen">
+    {% include "core/ri/note_form.html" with target=session %}
+    {% for item in session.agenda_items %}
+      {% if item.note_key %}{% include "core/ri/note_form.html" with target=item %}{% endif %}
+    {% endfor %}
+  </aside>
+  <div class="content-stack">
+{% endif %}
 <section class="panel">
   <h2>Quellenstatus</h2>
   <dl class="facts inline">
@@ -37,7 +49,7 @@
       <div class="item-main">
         <span class="badge">{{ item.number|default:"TOP" }}</span>
         {% if ri_area %}<span class="{% if item.visibility == 'nicht öffentlich' %}status-warning{% else %}muted{% endif %}">{{ item.visibility }}</span>{% endif %}
-        <h3>{{ item.title|default:"Ohne Titel" }}</h3>
+        <div class="session-note-heading"><h3>{{ item.title|default:"Ohne Titel" }}</h3>{% if ri_area and notes_available and item.note_key %}{% include "core/ri/note_button.html" with target=item %}{% endif %}</div>
         {% if item.decision %}<p>{{ item.decision }}</p>{% endif %}
       </div>
       <div class="item-meta">
@@ -97,6 +109,7 @@
   <p class="empty-state">Für diese Sitzung sind keine Dokumente im lokalen Index vorhanden.</p>
   {% endif %}
 </section>
+{% if ri_area and notes_available %}</div></div>{% endif %}
 {% else %}
 <section class="page-heading">
   <p class="eyebrow">Nicht gefunden</p>

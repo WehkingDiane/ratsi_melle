@@ -236,3 +236,7 @@ ausgeführt. Weitere Systeme beginnen mit einem regulären Abruf oder übernehme
 ihren eigenen privaten Datenbestand entsprechend.
 
 Gezielte Offline-Tests stehen in der [Testdokumentation](../entwicklung/tests.md).
+
+## Persönliche Notizen sichern
+
+Die Oberfläche speichert persönliche Notizen getrennt von den generierten Indizes in `data/ri/notes/notes.sqlite`. Für eine Sicherung die lokale Webanwendung beenden und das Verzeichnis `data/ri/notes/` in die geschützte RI-Sicherung kopieren. Zur Wiederherstellung das gesicherte Verzeichnis bei beendeter Anwendung am selben Ort einspielen. Der Indexaufbau erzeugt die Notizen nicht erneut.
