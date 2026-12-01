@@ -1,5 +1,6 @@
 document.querySelectorAll('.ri-note-toggle').forEach(button => {
-  const form = document.getElementById(button.getAttribute('aria-controls'));
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  const form = panel.querySelector('form');
   const field = form.elements.body;
   const cancel = form.querySelector('.note-cancel');
   const submit = form.querySelector('[type=submit]');
@@ -8,7 +9,7 @@ document.querySelectorAll('.ri-note-toggle').forEach(button => {
 
   function closeEditor() {
     field.value = original;
-    form.hidden = true;
+    panel.close();
     error.hidden = true;
     button.setAttribute('aria-expanded', 'false');
     button.focus();
@@ -19,10 +20,13 @@ document.querySelectorAll('.ri-note-toggle').forEach(button => {
   }
 
   button.addEventListener('click', () => {
-    if (!form.hidden) return cancelEdit();
-    form.hidden = false;
+    panel.showModal();
     button.setAttribute('aria-expanded', 'true');
     field.focus();
+  });
+  panel.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (!submit.disabled) cancelEdit();
   });
   cancel.addEventListener('click', cancelEdit);
   form.addEventListener('submit', async event => {
@@ -42,7 +46,7 @@ document.querySelectorAll('.ri-note-toggle').forEach(button => {
       original = field.value.trim() ? field.value : '';
       button.querySelector('.note-lines').style.display = original ? '' : 'none';
       const subject = button.dataset.subject === 'Sitzung' ? 'zur Sitzung' : 'zu ' + button.dataset.subject;
-      button.querySelector('.note-tip').textContent = 'Notiz ' + subject + (original ? ' bearbeiten' : ' anlegen');
+      button.setAttribute('aria-label', 'Notiz ' + subject + (original ? ' bearbeiten' : ' anlegen'));
       button.disabled = false;
       closeEditor();
     } catch {
