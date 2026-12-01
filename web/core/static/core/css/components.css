@@ -644,3 +644,13 @@ tr:last-child td {
 .form-stack > * {
   margin-block: 0;
 }
+
+.session-note-heading:has(.ri-note-toggle) { display: flex; align-items: center; gap: .6rem; }
+.ri-note-toggle { position: relative; flex: none; padding: .5rem; }
+.note-tip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ri-note-toggle:is(:hover, :focus-visible) .note-tip {
+  clip-path: none; width: max-content; height: auto; right: 0; top: 100%; z-index: 2;
+  background: #243247; color: white; padding: .35rem .6rem; border-radius: .3rem;
+}
+.ri-note-form textarea { display: block; box-sizing: border-box; width: 100%; margin: .4rem 0; }
+.ri-note-form[hidden] { display: none; }

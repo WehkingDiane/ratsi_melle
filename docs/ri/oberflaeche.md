@@ -261,3 +261,9 @@ Sie ist seit 0.10.0 verfügbar; die damalige Prüfung selbst änderte keine Anwe
 Gezielte Offline-Tests stehen in der [Testdokumentation](../entwicklung/tests.md).
 Sie prüfen den lokalen Zugriff ohne Anmeldung, die Formulare und simulierte
 Auftragsabläufe. Reale Portalprüfungen oder Downloads werden dabei nicht gestartet.
+
+## Persönliche Notizen
+
+Das Notizblock-Symbol neben dem Sitzungstitel oder TOP öffnet direkt darunter ein Textfeld. Linien im Symbol zeigen eine gespeicherte Notiz an. Mit Tab und Enter lässt sich der Editor auch per Tastatur öffnen. **Speichern** übernimmt den Text und schließt das Feld. Zum Entfernen den Text leeren und speichern. **Abbrechen** verwirft Änderungen nach Rückfrage. Falls ein anderer Tab die Notiz geändert hat, bleibt der Entwurf zum Kopieren geöffnet.
+
+Eine Notiz gehört zur lokalen RI-Sitzung. TOP-Notizen benötigen innerhalb der Sitzung eine eindeutige Kombination aus vollständiger TOP-Nummer und Titel. Nach Umnummerierung oder Titeländerung wird der frühere Text nicht automatisch dem geänderten TOP zugeordnet.

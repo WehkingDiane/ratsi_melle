@@ -1,0 +1,10 @@
+<form id="note-{{ target.note_key }}" class="ri-note-form" hidden method="post" action="{% url 'ri:save_note' session_id %}">
+  {% csrf_token %}
+  <input type="hidden" name="target" value="{{ target.note_key }}">
+  <label for="text-{{ target.note_key }}">{% if target.note_key == 'session' %}Sitzungsnotiz{% else %}Notiz zu TOP {{ target.number }} · {{ target.title }}{% endif %}</label>
+  <textarea id="text-{{ target.note_key }}" name="body" rows="5">
+{{ target.note_body }}</textarea>
+  <button type="submit">Speichern</button>
+  <button type="button" class="secondary note-cancel">Abbrechen</button>
+  <p role="alert" hidden></p>
+</form>

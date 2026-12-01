@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from src.paths import RI_LOCAL_INDEX_DB, RI_ONLINE_INDEX_DB
 from . import ri_jobs
-from .services import ri_sessions
+from .services import ri_notes, ri_sessions
 from .services.session_catalogue import session_list_context
 from .ri_forms import ACTIONS
 
@@ -169,9 +169,42 @@ def session_detail(request, session_id):
         return render(request, 'core/ri/catalogue_error.html', _catalogue_context(), status=503)
     if session is None:
         raise Http404('RI-Sitzung nicht gefunden.')
+    ri_notes.attach_keys(session)
+    try:
+        notes = ri_notes.read_notes(session_id)
+    except (OSError, sqlite3.Error):
+        notes = None
+    for target in [session, *session['agenda_items']]:
+        target['note_body'] = (notes or {}).get(target.get('note_key'), '')
     return render(request, 'analysis/session_detail.html', {
-        **_catalogue_context(), 'session': session, 'session_id': session_id,
+        **_catalogue_context(), 'session': session, 'session_id': session_id, 'notes_available': notes is not None,
     })
+
+
+@never_cache
+@require_http_methods(['POST'])
+def save_note(request, session_id):
+    """Save an inline editor only for a target in the requested RI session."""
+    key = request.POST.get('target')
+    body = request.POST.get('body')
+    original = request.POST.get('original')
+    if not key or body is None or original is None:
+        return HttpResponseBadRequest()
+    body = body.replace('\r\n', '\n')
+    original = original.replace('\r\n', '\n')
+    try:
+        session = ri_sessions.get_session(session_id)
+        if session is None:
+            raise Http404
+        ri_notes.attach_keys(session)
+        if key != 'session' and not any(item.get('note_key') == key for item in session['agenda_items']):
+            return JsonResponse({'error': 'Dieser TOP ist in der Sitzung nicht mehr eindeutig zugeordnet.'}, status=409)
+        saved = ri_notes.save_note(session_id, key, body if body.strip() else '', original)
+    except (OSError, sqlite3.Error, ri_sessions.RiCatalogueError):
+        return JsonResponse({'error': 'Speichern derzeit nicht möglich. Bitte erneut versuchen.'}, status=503)
+    if not saved:
+        return JsonResponse({'error': 'Die Notiz wurde inzwischen geändert. Bitte Entwurf kopieren und Seite neu laden.'}, status=409)
+    return JsonResponse({'saved': True})
 
 
 @never_cache
