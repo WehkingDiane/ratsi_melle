@@ -51,6 +51,10 @@
   - Windows-Skripte (`*.bat`, `*.cmd`, `*.ps1`) werden mit `CRLF` gefuehrt.
   - Keine manuellen Massenumstellungen von Zeilenenden ohne expliziten Anlass.
 
+## UI-Gestaltung
+
+Bei neuen oder gestalterisch geänderten Elementen der Django-Oberfläche den Projektskill [ratsi-ui-design](.agents/skills/ratsi-ui-design/SKILL.md) anwenden.
+
 ## Dokumentation pflegen
 
 - Nach Aenderungen an GUI, Workflows, Exporten, Datenformaten oder Crawl-Verhalten die betroffenen Fachseiten pruefen und bei Bedarf aktualisieren.
