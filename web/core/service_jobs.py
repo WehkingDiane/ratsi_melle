@@ -169,6 +169,13 @@ def start_service_job(action: str, command: list[str], cwd: Path, *, preparation
                     ).fetchone()
                     if active:
                         raise ServiceJobStartError("Modellvorbereitung oder Indexjob ist bereits aktiv.")
+                elif action == "build_local_index":
+                    active = conn.execute(
+                        "SELECT 1 FROM service_jobs WHERE action=? AND status IN ('queued', 'running') LIMIT 1",
+                        (action,),
+                    ).fetchone()
+                    if active:
+                        raise ServiceJobStartError("Der lokale BI-Indexaufbau ist bereits aktiv.")
                 _store_job(conn, job)
                 _prune_database(conn)
             _jobs[job.job_id] = job

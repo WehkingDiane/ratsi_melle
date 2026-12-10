@@ -22,4 +22,6 @@ python scripts/prepare_embedding_models.py --download
 python scripts/build_bi_vector_index.py
 ```
 
+In der Datenoberfläche kann jeweils ein lokaler BI-Indexaufbau warten oder laufen. Bei einem weiteren Start meldet die Oberfläche den bereits aktiven Aufbau. Den Auftrag findest du unter „Letzte Datenjobs“ im Bereich Bürgerinformation.
+
 Für den Landkreis gelten die [eigenen Aufbaukommandos](../datenabruf/landkreis.md). Nach erfolgreichem Build steht der gespeicherte Abdeckungsstatus in der Oberfläche bereit. Bei fehlenden Modellen oder veraltetem Status hilft die [Fehlerbehebung](../betrieb/fehlerbehebung.md).

@@ -2,6 +2,10 @@
 
 Die neuesten Änderungen stehen oben. Einträge sind rückwirkend aus Git-Historie und vorhandener Dokumentation zusammengefasst; sie bilden keine vollständige Liste aller Commits. Versionsdaten bezeichnen das Datum des zugehörigen Versionscommits, nicht einen gesondert belegten Veröffentlichungstermin. Commit-Kürzel ermöglichen die Prüfung mit `git show <kürzel>`. Der aktuelle Funktionsumfang steht im [Ist-Stand](docs/ist_stand.md).
 
+## 0.10.2 – 10.12.2026
+
+- Die Datenoberfläche weist weitere Starts des lokalen BI-Indexaufbaus ab, solange ein Aufbau wartet oder läuft.
+
 ## 0.10.1 – 01.12.2026
 
 - Persönliche Sitzungs- und TOP-Notizen lassen sich im Ratsbereich über ein textloses Notizblock-Symbol im gemeinsamen Notizbereich bearbeiten und bleiben unabhängig vom Sitzungsindex gespeichert.
