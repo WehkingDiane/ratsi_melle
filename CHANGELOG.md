@@ -2,6 +2,10 @@
 
 Die neuesten Änderungen stehen oben. Einträge sind rückwirkend aus Git-Historie und vorhandener Dokumentation zusammengefasst; sie bilden keine vollständige Liste aller Commits. Versionsdaten bezeichnen das Datum des zugehörigen Versionscommits, nicht einen gesondert belegten Veröffentlichungstermin. Commit-Kürzel ermöglichen die Prüfung mit `git show <kürzel>`. Der aktuelle Funktionsumfang steht im [Ist-Stand](docs/ist_stand.md).
 
+## 1.0.0 – 15.12.2026
+
+- Erste stabile Fassung auf Basis des Funktionsstands von 0.10.3.
+
 ## 0.10.3 – 15.12.2026
 
 - Sitzungen und Tagesordnungspunkte lassen sich im Ratsbereich mit blauen, grünen oder roten Lesezeichen markieren. Die Markierungen bleiben beim Neuaufbau des Index erhalten.
