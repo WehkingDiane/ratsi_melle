@@ -17,6 +17,7 @@
 
 - [Ist-Stand](ist_stand.md): aktueller Funktionsumfang
 - [Aktuelle RI-Aufgaben](plans/project_tasks.md): verbleibende Arbeiten des Ausbauvorhabens
+- [SessionNet-Datenpilot ab November 2026](plans/sessionnet_datenpilot.md) – Ablauf für Dokumentwiederverwendung, SQLite und RI-Arbeitsdaten
 - [Notizfunktion im Ratsbereich](ri/oberflaeche.md#persönliche-notizen) – Bedienung der Sitzungs- und TOP-Notizen
 - [RI-Oberfläche](ri/oberflaeche.md): vorhandene Datenpflege, Sitzungsansichten und Jobabläufe
 - [Navigationsentwurf](plans/navigation.md): aktuelle und geplante Navigation
