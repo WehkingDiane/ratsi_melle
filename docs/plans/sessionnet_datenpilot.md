@@ -2,12 +2,23 @@
 
 **Ausgangsstand 1.0.0.** Der Pilot erprobt, wie BI und RI Dokumentdateien anhand der SessionNet-ID wiederverwenden und Sitzungs- sowie TOP-Verweise unabhängig von der Datei speichern. Er arbeitet mit Kopien der bestehenden SQLite-Bestände unter `tmp/sessionnet-pilot/`. Die regulären Daten und Datenbanken dienen als Lesequelle. Der Pilot umfasst die Sitzungstermine ab **01.11.2026** für `session.melle.info`. BI und RI behalten getrennte Datenbanken, Dokumentwurzeln und Zugriffswege. [Repository-Regeln](../entwicklung/repository_guidelines.md#laufzeitgrenzen)
 
-| Lokaler Bestand am 15.12.2026 | Sitzungen | Dokumentverweise | Eindeutige Dokument-IDs |
-| --- | ---: | ---: | ---: |
-| BI | 18 | 276 | 197 |
-| RI | 28 | 535 | 321 |
+## Ausgangswerte vom 15.12.2026
 
-Alle 18 BI-Sitzungen kommen auch im RI-Bestand vor. Zehn Sitzungen sind nur in RI vorhanden. Im Zeitraum lagen 13 RI-Notizen und keine gespeicherten Lesezeichen vor. Beim Pilotstart die Zahlen erneut ermitteln und Lesezeichen mit synthetischen Testdaten prüfen. In der Bestandsprüfung löste eine zweite Sitzung für eine bereits vorhandene Dokument-ID erneut einen GET aus. Der Client sucht bisher primär im Manifest und Dateiverzeichnis der aktuellen Sitzung. [Downloadlogik](../../src/fetching/sessionnet_client.py)
+Der Pilotlauf bestätigt die Zahlen der Vorprüfung. Maßgeblich ist je Bereich der lokale Dokumentindex mit `sessions.date >= '2026-11-01'`. Jede Zeile in `documents` zählt als Verweis. Die Portal-ID stammt aus dem SessionNet-Link. Pfade zählen einschließlich Sitzungsordner, das Volumen je vorhandenem Pfad einmal.
+
+| Bereich | Sitzungen | TOPs | Verweise | Portal-IDs | Pfade | Fehlende Dateien | Bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BI | 18 | 255 | 276 | 197 | 276 | 0 | 296.546.333 |
+| RI | 28 | 387 | 535 | 321 | 535 | 0 | 687.186.918 |
+
+Alle 18 BI-Sitzungen kommen auch im RI-Bestand vor. Zehn Sitzungen sind nur in RI vorhanden. Fünf RI-Termine sind abgesagt oder verschoben und haben keinen Sitzungsordner. Die 13 RI-Notizen ließen sich zuordnen. Der Bestand enthielt keine Lesezeichen. Der Übernahmetest verwendet synthetische Lesezeichen.
+
+Alle indexierten Verweise passen zu den Manifesten. Pro Bereich gibt es keine Portal-ID mit mehreren SHA-256-Werten. Unterschiedliche IDs können denselben Dateiinhalt haben. Die 276 BI-Pfade enthalten 191 verschiedene Dateiinhalte, die 535 RI-Pfade enthalten 309.
+
+- Drei zusätzliche BI-Sitzungsordner enthalten 64 TOPs und 95 Manifestverweise. Diese Rohdaten sind mitkopiert und im Bericht gesondert erfasst. Sie fehlen im lokalen BI-Index und zählen daher in der Tabelle nicht mit.
+- 78 BI- und 69 RI-Dateien in Sitzungsordnern haben weder Index- noch Manifestverweis. Für 41 bzw. 46 davon gibt es anhand der Prüfsumme mögliche Zuordnungen. Alle Dateien bleiben erhalten. Die Einzelprüfung steht aus.
+
+In der Vorprüfung vor dem Pilotlauf löste eine zweite Sitzung für eine bereits vorhandene Dokument-ID erneut einen GET aus. Der Client sucht bisher primär im Manifest und Dateiverzeichnis der aktuellen Sitzung. [Downloadlogik](../../src/fetching/sessionnet_client.py)
 
 ## Konkrete Aufgaben
 
@@ -15,11 +26,40 @@ Alle 18 BI-Sitzungen kommen auch im RI-Bestand vor. Zehn Sitzungen sind nur in R
 
 **Modell** GPT‑6.3 Astra · High
 
-- [ ] Einen Implementierungsbranch vom Stand mit diesem Plan anlegen. Ein- und Ausgabepfade so konfigurieren, dass der Pilot ausschließlich in `tmp/sessionnet-pilot/bi/` und `tmp/sessionnet-pilot/ri/` schreibt. Den RI-Pfadschutz für Datenbank und Dateiauslieferung auch im Pilot durchsetzen. Der reguläre RI-Builder prüft seine Pfade gegen die RI-Wurzel. [RI-Pfadprüfung](../../scripts/build_ri_local_index.py)
-- [ ] Die bestehenden SQLite-Dateien konsistent sichern und als Ausgangspunkt für die Pilotkopien verwenden. Sitzungen nach Sitzungsdatum auswählen. Lokale Rohdaten, Manifeste und vorhandene Kalenderinformationen übernehmen, die für diesen Ausschnitt gebraucht werden. Für diesen Schritt ausschließlich lokale Quellen verwenden.
-- [ ] Pro Bereich Sitzungen, TOPs, Dokumentverweise, eindeutige Dokument-IDs, Dateipfade, fehlende Dateien und RI-Notizen/Lesezeichen zählen. Dateigrößen und Prüfsummen erfassen. Gleiche IDs mit verschiedenen Dateiinhalten sowie unklare Zuordnungen einzeln ausweisen. Berichte mit RI-Daten in der geschützten Pilotablage halten.
+- [x] Einen Implementierungsbranch vom Stand mit diesem Plan anlegen. Ein- und Ausgabepfade so konfigurieren, dass der Pilot ausschließlich in `tmp/sessionnet-pilot/bi/` und `tmp/sessionnet-pilot/ri/` schreibt. Den RI-Pfadschutz für Datenbank und Dateiauslieferung auch im Pilot durchsetzen. Der reguläre RI-Builder prüft seine Pfade gegen die RI-Wurzel. [RI-Pfadprüfung](../../scripts/build_ri_local_index.py)
+- [x] Die bestehenden SQLite-Dateien konsistent sichern und als Ausgangspunkt für die Pilotkopien verwenden. Sitzungen nach Sitzungsdatum auswählen. Lokale Rohdaten, Manifeste und vorhandene Kalenderinformationen übernehmen, die für diesen Ausschnitt gebraucht werden. Für diesen Schritt ausschließlich lokale Quellen verwenden.
+- [x] Pro Bereich Sitzungen, TOPs, Dokumentverweise, eindeutige Dokument-IDs, Dateipfade, fehlende Dateien und RI-Notizen/Lesezeichen zählen. Dateigrößen und Prüfsummen erfassen. Gleiche IDs mit verschiedenen Dateiinhalten sowie unklare Zuordnungen einzeln ausweisen. Berichte mit RI-Daten in der geschützten Pilotablage halten.
 
 **Abnahme.** Der Ausgangsbestand ist aus den dokumentierten Quellen erneut herstellbar. BI und RI lassen sich im Pilot getrennt öffnen. Ein Test prüft die Grenzen der Schreibwurzeln.
+
+Am 15.12.2026 bestanden alle zehn gezielten Tests. Die Arbeitskopien der lokalen und der Onlineindizes stimmten nach Datumsauswahl und Pfadanpassung mit den Sicherungen überein. Alle zwölf SQLite-Dateien bestanden die Integritätsprüfung.
+
+#### Pilotbestand erneut herstellen
+
+Aus dem Repository-Stamm mit eingerichteter [Python-Umgebung](../betrieb/einrichtung.md) ausführen. Während der Übernahme die Webanwendung und schreibende Jobs beenden. Die regulären Quellen müssen lokal verfügbar sein. Der Lauf benötigt weder Anmeldung noch Netzwerk.
+
+```bash
+python scripts/prepare_sessionnet_pilot.py
+```
+
+Der [Pilotaufbau](../../scripts/prepare_sessionnet_pilot.py) liest für BI aus `data/`, für RI aus `data/ri/`. Pro Bereich dienen `db/local_index.sqlite`, der vorhandene Kalenderindex `db/online_session_index.sqlite` und `raw/YYYY/MM/` als Quellen. In RI kommen `notes/notes.sqlite` und `notes/bookmarks.sqlite` hinzu, sofern vorhanden. Der Kalenderindex wird separat nach Datum abgegrenzt. Er kann weitere Termine enthalten.
+
+Die Ablagen `tmp/sessionnet-pilot/bi/` und `tmp/sessionnet-pilot/ri/` haben denselben Aufbau.
+
+- `backup/` enthält vollständige SQLite-Sicherungen vor der Auswahl. Das Skript übernimmt auch ausstehende WAL-Änderungen auf einer privaten Kopie und prüft die Integrität. Die Sicherungen enthalten auch Daten außerhalb des Zeitraums.
+- `db/` enthält die gefilterten Arbeitskopien. Die Sitzungspfade zeigen auf den jeweiligen Pilotordner `raw/` mit Sitzungsdaten, Manifesten und Monatskalendern. Die persönlichen RI-Daten liegen weiterhin separat in `ri/notes/`.
+- `baseline.json` enthält Zählwerte, Verweise, Größen und Prüfsummen. `issues` nennt Abweichungen je Zuordnung, `conflicting_ids` verschiedene Dateistände je ID und `candidate_ids_by_unlinked_path` mögliche Treffer für Dateien ohne Verweis. Nur der RI-Bericht enthält den Bereichsvergleich und Angaben zu persönlichen Einträgen. Der Pfadschutz im Skript ergänzt die Zugriffsrechte des Dateisystems. Unter WSL auf einem Windows-Laufwerk gelten die dort eingerichteten Rechte auch für die RI-Sicherungen und Berichte.
+
+Die [Klasse Pilot](../../src/indexing/sessionnet_pilot.py) öffnet mit `Pilot("bi").open_index()` oder `Pilot("ri").open_index()` den jeweiligen lokalen Index lesend. `document(session_id, row_id)` prüft Sitzung und lokale Dokumentzeile vor der Pfadauflösung. Die reguläre Weboberfläche und die Builder behalten ihre bisherigen Wurzeln.
+
+Bei vorhandenen Pilotordnern bricht der Aufbau ab. Vor einem Neuaufbau auch unvollständige Ordner getrennt und geschützt beiseitelegen. Bei einer geänderten SQLite-Quelle zunächst die laufenden Schreibvorgänge beenden. Eine erneute Übernahme bildet den dann verfügbaren Quellstand ab.
+
+Die folgende Messung ersetzt beide Berichte aus den vorhandenen Pilotkopien. Den Ausgangsbericht vor späteren Umbauten im jeweiligen Bereich sichern. Der gezielte Test verwendet ausschließlich temporäre Testdaten.
+
+```bash
+python scripts/prepare_sessionnet_pilot.py --report-only
+python -m pytest -q tests/test_sessionnet_pilot.py
+```
 
 ### 2. Bestehende SQLite-Struktur erweitern und Dateien zuordnen
 
@@ -62,8 +102,6 @@ Alle 18 BI-Sitzungen kommen auch im RI-Bestand vor. Zehn Sitzungen sind nur in R
 
 **Abnahme.** Ein Prüfbericht im Pilotverzeichnis enthält den Vorher-/Nachher-Vergleich, die Ergebnisse der gezielten Tests und die offenen Entscheidungen für eine Übernahme.
 
-## Umsetzung mit Codex starten
+## Umsetzung mit Codex fortsetzen
 
-Für den Einstieg **GPT‑6.3 Astra mit High** wählen. Falls dieses Modell im Modellwähler fehlt, eignet sich **GPT‑6.2 Sol mit High** für Bestandsaufnahme und gezielte Prüfungen. Für Schemaänderungen und den abschließenden Umgang mit inkompatiblen Datenformaten ist Extra High sinnvoll. [OpenAI-Modellauswahl](https://developers.openai.com/api/docs/guides/model-selection?site_locale=en)
-
-> Lies `AGENTS.md` und `docs/plans/sessionnet_datenpilot.md`. Lege einen Codex-Implementierungsbranch an und setze Arbeitspaket 1 um. Verwende die regulären Daten als Lesequelle und schreibe Pilotdaten und Berichte unter `tmp/sessionnet-pilot/`. Prüfe den abgegrenzten BI- und RI-Bestand ab dem 01.11.2026, dokumentiere die Ausgangswerte und committe den geprüften Zwischenstand.
+Für Arbeitspaket 2 die geprüften Pilotkopien und die beiden Ausgangsberichte sichern. Für Schemaänderungen und den abschließenden Umgang mit inkompatiblen Datenformaten ist Extra High sinnvoll. [OpenAI-Modellauswahl](https://developers.openai.com/api/docs/guides/model-selection?site_locale=en)

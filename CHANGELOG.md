@@ -2,6 +2,10 @@
 
 Die neuesten Änderungen stehen oben. Einträge sind rückwirkend aus Git-Historie und vorhandener Dokumentation zusammengefasst; sie bilden keine vollständige Liste aller Commits. Versionsdaten bezeichnen das Datum des zugehörigen Versionscommits, nicht einen gesondert belegten Veröffentlichungstermin. Commit-Kürzel ermöglichen die Prüfung mit `git show <kürzel>`. Der aktuelle Funktionsumfang steht im [Ist-Stand](docs/ist_stand.md).
 
+## Unveröffentlicht
+
+- Der [SessionNet-Datenpilot](docs/plans/sessionnet_datenpilot.md) erstellt getrennte lokale BI- und RI-Kopien und prüft Dokumentverweise und Dateiinhalte ab November 2026.
+
 ## 1.0.0 – 15.12.2026
 
 - Erste stabile Fassung auf Basis des Funktionsstands von 0.10.3.
