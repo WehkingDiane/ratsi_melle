@@ -269,3 +269,9 @@ Das Notizblock-Symbol oben rechts im Sitzungskopf oder in der TOP-Karte zeigt di
 Eine Notiz gehört zur lokalen RI-Sitzung. TOP-Notizen benötigen innerhalb der Sitzung eine eindeutige Kombination aus vollständiger TOP-Nummer und Titel. Fehlt die Nummer oder der Titel oder kommt die Kombination mehrfach vor, erscheint an diesem TOP kein Notizsymbol. Nach Umnummerierung oder Titeländerung wird der frühere Text nicht automatisch dem geänderten TOP zugeordnet.
 
 Die Funktion wurde am 01.12.2026 für den lokalen Einzelplatzbetrieb vom Nutzer angenommen. Die Browserprüfung am Verwaltungsausschuss 8178 nutzte einen temporären Notizspeicher. Der TOP-Wechsel mit ungespeichertem Entwurf wurde bei 600 und 1600 Pixeln Fensterbreite geprüft. Ein erneuter Live-Abruf mit Indexaufbau und eine gesonderte Prüfung der öffentlichen Suche und Exporte mit Notiztext waren nicht Teil dieser Abnahme.
+
+## Farbige Lesezeichen
+
+Das Lesezeichen links neben dem Notizblock markiert die gesamte Sitzung oder den jeweiligen Tagesordnungspunkt. Ein Klick öffnet die Auswahl **Blau**, **Grün**, **Rot** und **Lesezeichen entfernen**. Die Auswahl wird sofort gespeichert. Die Füllung zeigt die Farbe, und ein Häkchen kennzeichnet sie im geöffneten Menü. Mit Tab und Enter lässt sich die Farbe auch per Tastatur wählen. Escape schließt die Auswahl.
+
+Lesezeichen gelten unabhängig von Notizen und bleiben beim Neuaufbau des lokalen Index erhalten. Ein TOP braucht eine eindeutige Kombination aus vollständiger TOP-Nummer und Titel. Ändert sich einer dieser Werte, wird das bisherige Lesezeichen dem geänderten TOP nicht automatisch zugeordnet. Die [RI-Sicherung](datenablauf.md#persönliche-notizen-und-lesezeichen-sichern) umfasst auch Lesezeichen.

@@ -117,7 +117,11 @@ def test_model_lock_is_process_exclusive_and_released_on_exit(tmp_path):
 
 
 @pytest.mark.integration
-def test_another_web_process_preserves_live_reservation_and_recovery(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("first_action", "second_action"), [
+    ("build_vector_index", "build_landkreis_vector_index"),
+    ("build_local_index", "build_local_index"),
+])
+def test_another_web_process_preserves_live_reservation_and_recovery(tmp_path, monkeypatch, first_action, second_action):
     db = tmp_path / "shared.sqlite"
     monkeypatch.setattr(service_jobs, "SERVICE_JOBS_DB", db)
     script = """
@@ -130,18 +134,18 @@ class Thread:
     def __init__(self, **kwargs): pass
     def start(self): pass
 jobs.threading.Thread=Thread
-job=jobs.start_service_job('build_vector_index', ['unused'], Path.cwd())
+job=jobs.start_service_job(sys.argv[2], ['unused'], Path.cwd())
 print(job.job_id, flush=True)
 sys.stdin.read()
 """
-    process = subprocess.Popen([sys.executable, "-c", script, str(db)], cwd=ROOT,
+    process = subprocess.Popen([sys.executable, "-c", script, str(db), first_action], cwd=ROOT,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     try:
         job_id = process.stdout.readline().strip()
         assert job_id
         assert service_jobs.get_service_job(job_id).status == "queued"
         with pytest.raises(service_jobs.ServiceJobStartError, match="bereits aktiv"):
-            service_jobs.start_service_job("build_landkreis_vector_index", ["unused"], ROOT)
+            service_jobs.start_service_job(second_action, ["unused"], ROOT)
         assert service_jobs.get_service_job(job_id).status == "queued"
         # An unrelated local write must not overwrite the foreign reservation.
         service_jobs._jobs["other"] = service_jobs.ServiceJob("other", "check_embedding_models", [], status="ok")
@@ -153,7 +157,7 @@ sys.stdin.read()
         process.wait(timeout=10)
     assert service_jobs.get_service_job(job_id).status == "error"
     monkeypatch.setattr(service_jobs.threading.Thread, "start", lambda self: None)
-    assert service_jobs.start_service_job("build_vector_index", ["unused"], ROOT).status == "queued"
+    assert service_jobs.start_service_job(first_action, ["unused"], ROOT).status == "queued"
 
 
 @pytest.mark.integration
@@ -210,7 +214,8 @@ def test_cli_rejects_changed_confirmation_before_downloading(tmp_path, monkeypat
 
 
 @pytest.mark.integration
-def test_simultaneous_web_starts_reserve_exactly_one_job(tmp_path):
+@pytest.mark.parametrize("action", ["build_vector_index", "build_local_index"])
+def test_simultaneous_web_starts_reserve_exactly_one_job(tmp_path, action):
     script = """
 import sys
 from pathlib import Path
@@ -224,14 +229,14 @@ jobs.threading.Thread=Thread
 print('ready', flush=True)
 sys.stdin.readline()
 try:
-    job=jobs.start_service_job('build_vector_index', ['unused'], Path.cwd())
+    job=jobs.start_service_job(sys.argv[2], ['unused'], Path.cwd())
     print('started', flush=True)
 except jobs.ServiceJobStartError:
     print('busy', flush=True)
 sys.stdin.read()
 """
     db = tmp_path / "shared.sqlite"
-    processes = [subprocess.Popen([sys.executable, "-c", script, str(db)], cwd=ROOT,
+    processes = [subprocess.Popen([sys.executable, "-c", script, str(db), action], cwd=ROOT,
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(2)]
     try:
         for process in processes:

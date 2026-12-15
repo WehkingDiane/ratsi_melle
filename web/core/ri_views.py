@@ -11,7 +11,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from src.paths import RI_LOCAL_INDEX_DB, RI_ONLINE_INDEX_DB
 from . import ri_jobs
-from .services import ri_notes, ri_sessions
+from .services import ri_bookmarks, ri_notes, ri_sessions
 from .services.session_catalogue import session_list_context
 from .ri_forms import ACTIONS
 
@@ -174,11 +174,27 @@ def session_detail(request, session_id):
         notes = ri_notes.read_notes(session_id)
     except (OSError, sqlite3.Error):
         notes = None
+    try:
+        bookmarks = ri_bookmarks.read_bookmarks(session_id)
+    except (OSError, sqlite3.Error):
+        bookmarks = None
     for target in [session, *session['agenda_items']]:
-        target['note_body'] = (notes or {}).get(target.get('note_key'), '')
+        key = target.get('note_key')
+        target['note_body'] = (notes or {}).get(key, '')
+        target['bookmark_color'] = (bookmarks or {}).get(key, '')
+        target['bookmark_label'] = ri_bookmarks.COLORS.get(target['bookmark_color'], 'keine Markierung')
     return render(request, 'analysis/session_detail.html', {
         **_catalogue_context(), 'session': session, 'session_id': session_id, 'notes_available': notes is not None,
+        'bookmarks_available': bookmarks is not None, 'bookmark_colors': ri_bookmarks.COLORS,
     })
+
+
+def _session_has_personal_target(session_id, key):
+    session = ri_sessions.get_session(session_id)
+    if session is None:
+        raise Http404
+    ri_notes.attach_keys(session)
+    return key == session['note_key'] or any(item.get('note_key') == key for item in session['agenda_items'])
 
 
 @never_cache
@@ -193,11 +209,7 @@ def save_note(request, session_id):
     body = body.replace('\r\n', '\n')
     original = original.replace('\r\n', '\n')
     try:
-        session = ri_sessions.get_session(session_id)
-        if session is None:
-            raise Http404
-        ri_notes.attach_keys(session)
-        if key != 'session' and not any(item.get('note_key') == key for item in session['agenda_items']):
+        if not _session_has_personal_target(session_id, key):
             return JsonResponse({'error': 'Dieser TOP ist in der Sitzung nicht mehr eindeutig zugeordnet.'}, status=409)
         saved = ri_notes.save_note(session_id, key, body if body.strip() else '', original)
     except (OSError, sqlite3.Error, ri_sessions.RiCatalogueError):
@@ -205,6 +217,24 @@ def save_note(request, session_id):
     if not saved:
         return JsonResponse({'error': 'Die Notiz wurde inzwischen geändert. Bitte Entwurf kopieren und Seite neu laden.'}, status=409)
     return JsonResponse({'saved': True})
+
+
+@never_cache
+@require_http_methods(['POST'])
+def save_bookmark(request, session_id):
+    """Change the color of a bookmark belonging to the requested RI session."""
+    key = request.POST.get('target')
+    color = request.POST.get('color')
+    if not key or (color != '' and color not in ri_bookmarks.COLORS):
+        return JsonResponse({'error': 'Ungültiges Lesezeichen.'}, status=400)
+    try:
+        if not _session_has_personal_target(session_id, key):
+            return JsonResponse({'error': 'Dieser TOP ist in der Sitzung nicht mehr eindeutig zugeordnet.'}, status=409)
+        ri_bookmarks.save_bookmark(session_id, key, color)
+    except (OSError, sqlite3.Error, ri_sessions.RiCatalogueError):
+        return JsonResponse({'error': 'Das Lesezeichen konnte nicht gespeichert werden. Bitte erneut versuchen.'},
+                            status=503)
+    return JsonResponse({'color': color})
 
 
 @never_cache
