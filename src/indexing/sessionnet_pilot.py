@@ -6,6 +6,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import date
 import hashlib
+import json
 from pathlib import Path, PureWindowsPath
 import shutil
 import sqlite3
@@ -56,8 +57,12 @@ class Pilot:
         return checked(REPO_ROOT / ("data/ri" if self.area == "ri" else "data"))
 
     @property
+    def relative_root(self) -> Path:
+        return Path("tmp/sessionnet-pilot") / self.area
+
+    @property
     def root(self) -> Path:
-        return checked(REPO_ROOT / "tmp/sessionnet-pilot" / self.area)
+        return checked(REPO_ROOT / self.relative_root)
 
     def create(self) -> None:
         """Only write into a newly created tree. Never reuse a previous pilot."""
@@ -146,7 +151,7 @@ def _limit_index(db: sqlite3.Connection, pilot: Pilot, *, online: bool) -> set[s
         new_path = None
         if folder and not online:
             relative = _session_folder(pilot, folder)
-            new_path = (pilot.root / "raw" / relative).relative_to(REPO_ROOT).as_posix()
+            new_path = (pilot.relative_root / "raw" / relative).as_posix()
         db.execute("UPDATE sessions SET session_path=? WHERE session_id=?", (new_path, sid))
 
     # Analysis content and prompt paths do not belong to the pilot.
@@ -195,3 +200,57 @@ def prepare_databases(pilot: Pilot) -> set[str]:
             db.execute("VACUUM")
             _check_integrity(db)
     return ids
+
+
+def _copy_file(source: Path, dest: Path) -> None:
+    checked(source)
+    checked(dest).parent.mkdir(parents=True, exist_ok=True)
+    with source.open("rb") as src, dest.open("xb") as dst:
+        shutil.copyfileobj(src, dst, length=1024 * 1024)
+    shutil.copystat(source, dest)
+    if digest(source) != digest(dest):
+        raise ValueError("Rohdaten während der Übernahme geändert.")
+
+
+def copy_raw(pilot: Pilot) -> None:
+    """Copy selected local folders and independently dated manifests plus monthly calendars."""
+    source = checked(pilot.source / "raw")
+    dest = checked(pilot.root / "raw")
+    dest.mkdir()
+    with closing(pilot.open_index()) as db:
+        rows = db.execute("SELECT session_id, date, session_path FROM sessions").fetchall()
+    folders = {
+        Path(folder).relative_to(pilot.relative_root / "raw")
+        for _, _, folder in rows if folder
+    }
+    months = {Path(day[:4], day[5:7]) for _, day, _ in rows}
+    # A download may already exist even when the local index has not been refreshed.
+    for year in source.glob("[0-9][0-9][0-9][0-9]"):
+        if int(year.name) < START.year:
+            continue
+        for month in checked(year).glob("[0-9][0-9]"):
+            for folder in checked(month).glob("????-??-??*"):
+                relative = folder.relative_to(source)
+                if relative in folders or not checked(folder).is_dir():
+                    continue
+                manifest = checked(folder / "manifest.json")
+                if not manifest.is_file():
+                    continue
+                session = json.loads(manifest.read_bytes())["session"]
+                if date.fromisoformat(session["date"]) < START:
+                    continue
+                if portal_url(session.get("detail_url") or "", pilot.area):
+                    folders.add(relative)
+
+    for relative in sorted(folders):
+        months.add(relative.parent)
+        folder = checked(source / relative)
+        if folder.is_dir():
+            for path in sorted(folder.rglob("*")):
+                if path.is_file():
+                    _copy_file(path, dest / path.relative_to(source))
+    for relative in sorted(months):
+        month = checked(source / relative)
+        for path in [*month.glob("*_overview.html"), month / "calendar_changes.json"]:
+            if checked(path).is_file():
+                _copy_file(path, dest / path.relative_to(source))
