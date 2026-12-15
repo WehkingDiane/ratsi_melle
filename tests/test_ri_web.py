@@ -385,6 +385,7 @@ def ri_catalogue(ri_env, tmp_path, monkeypatch):
     from core.services import ri_sessions
 
     monkeypatch.setattr('core.services.ri_notes.NOTES_DB', tmp_path / 'notes.sqlite')
+    monkeypatch.setattr('core.services.ri_bookmarks.BOOKMARKS_DB', tmp_path / 'bookmarks.sqlite')
     raw = tmp_path / 'ri/raw'
     session = raw / '2026/12/2026-12-02-Ausschuss-8179'
     session.mkdir(parents=True)
@@ -707,3 +708,41 @@ def test_inline_ri_notes_survive_catalogue_id_changes(client, ri_catalogue):
     with sqlite3.connect(ri_catalogue[0]) as db:
         db.execute("UPDATE agenda_items SET number='Ö 2' WHERE number='Ö 1'")
     assert client.post(url + 'notiz/', edit).status_code == 409
+
+
+def test_ri_bookmarks_persist_independently_of_notes_and_catalogue_rows(client, ri_catalogue):
+    import sqlite3
+    from bs4 import BeautifulSoup
+    from core.services import ri_bookmarks, ri_notes
+
+    url = '/ratsbereich/sitzungen/8179/'
+    soup = BeautifulSoup(client.get(url).content, 'html.parser')
+    top = soup.select('.ri-note-form input[name=target]')[1]['value']
+    endpoint = url + 'lesezeichen/'
+    assert not ri_bookmarks.BOOKMARKS_DB.exists()
+    for target, color in [('session', 'blue'), (top, 'green'), (top, 'red')]:
+        response = client.post(endpoint, {'target': target, 'color': color})
+        assert response.status_code == 200 and response.json() == {'color': color}
+        assert 'no-store' in response['Cache-Control']
+    assert not ri_notes.NOTES_DB.exists()
+
+    with sqlite3.connect(ri_catalogue[0]) as db:
+        db.execute('UPDATE agenda_items SET id=id+100')
+    assert ri_bookmarks.read_bookmarks('8179') == {'session': 'blue', top: 'red'}
+    assert client.post(endpoint, {'target': top, 'color': ''}).json() == {'color': ''}
+    assert ri_bookmarks.read_bookmarks('8179') == {'session': 'blue'}
+
+
+def test_ri_bookmark_changes_require_post_csrf_and_current_target(client, ri_catalogue):
+    from django.test import Client
+    from core.services import ri_bookmarks
+
+    endpoint = '/ratsbereich/sitzungen/8179/lesezeichen/'
+    assert client.get(endpoint).status_code == 405
+    assert Client(enforce_csrf_checks=True).post(endpoint, {'target': 'session', 'color': 'blue'}).status_code == 403
+    assert client.post(endpoint, {'target': 'session', 'color': 'purple'}).status_code == 400
+    assert client.post(endpoint, {'target': 'session'}).status_code == 400
+    assert client.post(endpoint, {'target': 'stale-top', 'color': 'blue'}).status_code == 409
+    assert client.post('/ratsbereich/sitzungen/absent/lesezeichen/',
+                       {'target': 'session', 'color': 'blue'}).status_code == 404
+    assert not ri_bookmarks.BOOKMARKS_DB.exists()

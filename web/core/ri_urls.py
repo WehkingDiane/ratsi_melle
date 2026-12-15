@@ -20,5 +20,6 @@ urlpatterns = [
     path('daten/vektor/', ri_views.placeholder, {'page': 'vektor'}),
     path('sitzungen/<str:session_id>/', ri_views.session_detail, name='session_detail'),
     path('sitzungen/<str:session_id>/notiz/', ri_views.save_note, name='save_note'),
+    path('sitzungen/<str:session_id>/lesezeichen/', ri_views.save_bookmark, name='save_bookmark'),
     path('sitzungen/<str:session_id>/dokumente/<int:document_id>/pdf/', ri_views.document_pdf, name='document_pdf'),
 ]
