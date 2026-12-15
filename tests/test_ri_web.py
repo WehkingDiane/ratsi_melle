@@ -717,8 +717,11 @@ def test_ri_bookmarks_persist_independently_of_notes_and_catalogue_rows(client, 
 
     url = '/ratsbereich/sitzungen/8179/'
     soup = BeautifulSoup(client.get(url).content, 'html.parser')
-    top = soup.select('.ri-note-form input[name=target]')[1]['value']
-    endpoint = url + 'lesezeichen/'
+    forms = soup.select('.ri-bookmark-options')
+    assert len(forms) == 5
+    assert all(form.has_attr('hidden') and form.select_one('input[name=csrfmiddlewaretoken]') for form in forms)
+    top = forms[1].select_one('input[name=target]')['value']
+    endpoint = forms[1]['action']
     assert not ri_bookmarks.BOOKMARKS_DB.exists()
     for target, color in [('session', 'blue'), (top, 'green'), (top, 'red')]:
         response = client.post(endpoint, {'target': target, 'color': color})
@@ -728,7 +731,9 @@ def test_ri_bookmarks_persist_independently_of_notes_and_catalogue_rows(client, 
 
     with sqlite3.connect(ri_catalogue[0]) as db:
         db.execute('UPDATE agenda_items SET id=id+100')
-    assert ri_bookmarks.read_bookmarks('8179') == {'session': 'blue', top: 'red'}
+    page = BeautifulSoup(client.get(url).content, 'html.parser')
+    assert page.select_one('.page-heading .ri-bookmark')['data-bookmark-color'] == 'blue'
+    assert page.select_one(f'#bookmark-{top} button[aria-pressed=true]')['value'] == 'red'
     assert client.post(endpoint, {'target': top, 'color': ''}).json() == {'color': ''}
     assert ri_bookmarks.read_bookmarks('8179') == {'session': 'blue'}
 

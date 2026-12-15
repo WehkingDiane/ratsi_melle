@@ -1,0 +1,33 @@
+{% if target.note_key %}
+{% if bookmarks_available or notes_available %}
+<div class="ri-session-actions">
+  {% if bookmarks_available %}
+  <div class="ri-bookmark" data-bookmark-color="{{ target.bookmark_color }}">
+    <button type="button" class="ri-bookmark-toggle" title="Lesezeichen" aria-expanded="false"
+            aria-controls="bookmark-{{ target.note_key }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 3h12v18l-6-4-6 4z"/>
+      </svg>
+      <span class="visually-hidden">Lesezeichen {% if target.note_key == 'session' %}zur Sitzung{% else %}zu TOP {{ target.number }}{% endif %}, <span class="ri-bookmark-label">{{ target.bookmark_label }}</span></span>
+    </button>
+    <form hidden class="ri-bookmark-options" id="bookmark-{{ target.note_key }}" aria-label="Lesezeichenfarbe"
+          method="post" action="{% url 'ri:save_bookmark' session_id %}">
+      {% csrf_token %}
+      <input type="hidden" name="target" value="{{ target.note_key }}">
+      {% for color, label in bookmark_colors.items %}
+      <button type="submit" class="button utility small" name="color" value="{{ color }}"
+              aria-pressed="{% if color == target.bookmark_color %}true{% else %}false{% endif %}">
+        <span class="ri-bookmark-swatch" aria-hidden="true"></span>
+        <span class="ri-bookmark-color-name">{{ label }}</span>
+        <span class="ri-bookmark-check" aria-hidden="true">✓</span>
+      </button>
+      {% endfor %}
+      <button type="submit" class="button utility small" name="color" value="">Lesezeichen entfernen</button>
+      <p class="status-error" role="alert" hidden></p>
+    </form>
+  </div>
+  {% endif %}
+  {% if notes_available %}{% include "core/ri/note_button.html" with target=target %}{% endif %}
+</div>
+{% endif %}
+{% endif %}

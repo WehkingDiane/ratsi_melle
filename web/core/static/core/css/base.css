@@ -37,6 +37,9 @@
   --status-info: #174ea6;
   --status-info-bg: #eef4ff;
   --status-info-border: #bfd3f7;
+  --bookmark-blue: #acbed7;
+  --bookmark-green: #aec4ac;
+  --bookmark-red: #d9a6a3;
 }
 
 * {

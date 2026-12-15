@@ -300,6 +300,7 @@ def test_templates_are_kept_in_their_feature_apps() -> None:
         "core/ri/note_button.html",
         "core/ri/note_form.html",
         "core/ri/scripts.html",
+        "core/ri/session_actions.html",
         "core/ri/status.html",
         "core/ri/status_class.html",
         "core/ri_placeholder.html",
@@ -748,6 +749,7 @@ def test_session_detail_links_document_source_to_session_page(client, monkeypatc
     assert 'href="/analyse/sitzungen/7123/dokumente/4/pdf/" target="_blank"' in content
     assert "PDF öffnen" in content
     assert "https://example.test/do.asp" not in content
+    assert "ri-bookmark" not in content
 
 
 def test_document_pdf_view_streams_local_pdf(client, monkeypatch, tmp_path) -> None:

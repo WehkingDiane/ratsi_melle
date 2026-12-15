@@ -6,10 +6,16 @@
 {% block content %}
 {% if ri_area %}<p class="eyebrow">Ratsbereich</p>{% endif %}
 {% if session %}
-{% if ri_area %}<script defer src="{% static 'core/js/ri_notes.js' %}?v=workspace"></script>{% if not notes_available %}<p role="alert">Die persönlichen Notizen sind derzeit nicht lesbar.</p>{% endif %}{% endif %}
+{% if ri_area %}
+  {% if notes_available %}<script defer src="{% static 'core/js/ri_notes.js' %}?v=workspace"></script>
+  {% else %}<p role="alert">Die persönlichen Notizen sind derzeit nicht lesbar.</p>{% endif %}
+  {% if bookmarks_available %}<script defer src="{% static 'core/js/ri_bookmarks.js' %}?v=0.10.3"></script>
+  {% else %}<p role="alert">Die Lesezeichen sind derzeit nicht lesbar.</p>{% endif %}
+{% endif %}
 <section class="page-heading">
   <p class="eyebrow"><span class="date-value">{{ session.display_date|default:session.date|default:"Ohne Datum" }}</span>{% if session.start_time %} · <span class="time-value">{{ session.start_time }}</span>{% endif %} · {{ session.committee|default:"Unbekanntes Gremium" }}</p>
-  <div class="session-note-heading"><h1>{{ session.meeting_name|default:"Sitzung" }}</h1>{% if ri_area and notes_available and session.note_key %}{% include "core/ri/note_button.html" with target=session %}{% endif %}</div>
+  <div class="session-note-heading"><h1>{{ session.meeting_name|default:"Sitzung" }}</h1></div>
+  {% if ri_area %}{% include "core/ri/session_actions.html" with target=session %}{% endif %}
   <p>{{ session.location|default:"Kein Sitzungsort hinterlegt" }}</p>
   {% include "core/partials/calendar_notice.html" %}
 </section>
@@ -49,9 +55,10 @@
       <div class="item-main">
         <span class="badge">{{ item.number|default:"TOP" }}</span>
         {% if ri_area %}<span class="{% if item.visibility == 'nicht öffentlich' %}status-warning{% else %}muted{% endif %}">{{ item.visibility }}</span>{% endif %}
-        <div class="session-note-heading"><h3>{{ item.title|default:"Ohne Titel" }}</h3>{% if ri_area and notes_available and item.note_key %}{% include "core/ri/note_button.html" with target=item %}{% endif %}</div>
+        <div class="session-note-heading"><h3>{{ item.title|default:"Ohne Titel" }}</h3></div>
         {% if item.decision %}<p>{{ item.decision }}</p>{% endif %}
       </div>
+      {% if ri_area %}{% include "core/ri/session_actions.html" with target=item %}{% endif %}
       <div class="item-meta">
         <span>{{ item.status|default:"Kein Status" }}</span>
         <span>{{ item.documents|length }} Dokumente</span>
